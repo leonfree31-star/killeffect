@@ -1,0 +1,24 @@
+{
+	"schemaVersion": 1,
+	"id": "killeffect",
+	"version": "${version}",
+	"name": "Kill Effect",
+	"description": "Zeigt KILL in Rot und einen nur-visuellen Blitz mit Donner, wenn du einen Spieler toetest. Nur clientseitig.",
+	"authors": ["Me"],
+	"license": "CC0-1.0",
+	"icon": "assets/killeffect/icon.png",
+	"environment": "client",
+	"entrypoints": {
+		"client": ["com.example.killeffect.KillEffectClient"],
+		"modmenu": ["com.example.killeffect.ModMenuIntegration"]
+	},
+	"depends": {
+		"fabricloader": ">=0.18.0",
+		"minecraft": "~1.21.11",
+		"java": ">=21",
+		"fabric-api": "*"
+	},
+	"suggests": {
+		"modmenu": "*"
+	}
+}
