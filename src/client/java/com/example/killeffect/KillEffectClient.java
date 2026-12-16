@@ -5,6 +5,7 @@ import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
 import net.fabricmc.fabric.api.client.message.v1.ClientReceiveMessageEvents;
 import net.fabricmc.fabric.api.client.rendering.v1.hud.HudElementRegistry;
 import net.fabricmc.fabric.api.event.player.AttackEntityCallback;
+import net.minecraft.ChatFormatting;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.player.AbstractClientPlayer;
@@ -26,12 +27,14 @@ import java.util.UUID;
 
 public class KillEffectClient implements ClientModInitializer {
 
-    private static final long  KILL_TEXT_MS      = 1500;
-    private static final float THUNDER_VOLUME    = 3.0f;
-    private static final long  KILL_COOLDOWN_MS  = 1000;
-    private static final long  MELEE_WINDOW_MS   = 4000;
+    // ===== Einstellungen =====
+    private static final int   KILL_COLOR       = 0xFF2020;
+    private static final long  KILL_TEXT_MS     = 1500;
+    private static final float THUNDER_VOLUME   = 3.0f;
+    private static final long  KILL_COOLDOWN_MS = 1000;
+    private static final long  MELEE_WINDOW_MS  = 4000;
     private static final long  CRYSTAL_WINDOW_MS = 3000;
-    private static final double CRYSTAL_RADIUS   = 12.0;
+    private static final double CRYSTAL_RADIUS  = 12.0;
 
     private static long killTime = -100000;
 
@@ -139,4 +142,20 @@ public class KillEffectClient implements ClientModInitializer {
     private static void onKill(ClientLevel level, Player victim) {
         if (!KillEffectConfig.get().enabled) return;
         long now = System.currentTimeMillis();
-        if (now - killTime
+        if (now - killTime < KILL_COOLDOWN_MS) return;
+        killTime = now;
+
+        if (!KillEffectConfig.get().lightning) return;
+
+        LightningBolt bolt = EntityType.LIGHTNING_BOLT.create(level, EntitySpawnReason.EVENT);
+        if (bolt != null) {
+            bolt.setPos(victim.getX(), victim.getY(), victim.getZ());
+            bolt.setVisualOnly(true);
+            level.addEntity(bolt);
+        }
+
+        level.playLocalSound(victim.getX(), victim.getY(), victim.getZ(),
+                SoundEvents.LIGHTNING_BOLT_THUNDER, SoundSource.WEATHER,
+                THUNDER_VOLUME, 1.0f, false);
+    }
+}
